@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>韩语知识图谱 · 交互图谱（2D）</title>
+<meta name="description" content="探索韩语知识点与先修关系。图谱参考《延世韩国语》1–2 册目录，进阶内容按 TOPIK 难度编排。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#0A0B16; --bg-1:#101121; --bg-2:#151629; --bg-3:#1C1D34; --bg-4:#22143A;
+  --violet:#8B5CF6; --violet-2:#A78BFA; --violet-3:#6D3FE0;
+  --lime:#F6D6A1; --lime-2:#FFF0D2; --lime-dim:#A8B84A;
+  --pink:#F472B6; --mint:#7FE3C8; --amber:#FBBF6B;
+  --tx:#F4F0FA; --tx-2:#D3CDE0; --tx-3:#ACABC1; --tx-4:#9694AD;
+  --line:rgba(167,139,250,.14); --line-2:rgba(167,139,250,.28);
+  --serif:"Noto Serif KR","Songti SC",serif;
+  --sans:"Noto Sans KR","PingFang SC","Apple SD Gothic Neo",system-ui,sans-serif;
+  --num:"Cormorant Garamond",Georgia,serif;
+  --bar:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg-0);color:var(--tx);font-family:var(--sans);font-weight:300;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(246,214,161,.3);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font:inherit}
+
+/* ---------- 顶栏 ---------- */
+.bar{
+  position:fixed;top:0;left:0;right:0;height:var(--bar);z-index:40;
+  display:flex;align-items:center;gap:16px;padding:0 18px;
+  background:rgba(9,5,18,.86);backdrop-filter:blur(20px) saturate(1.3);
+  border-bottom:1px solid var(--line);
+}
+.back{
+  display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;
+  border:1px solid var(--line);transition:.25s;flex-shrink:0;
+}
+.back:hover{border-color:var(--violet-2);background:rgba(167,139,250,.08)}
+.back .seal{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:transparent;color:var(--lime);border:1px solid rgba(246,214,161,.55);
+  font-family:var(--serif);font-weight:700;font-size:13px;line-height:1;
+}
+.back b{font-family:var(--serif);font-weight:500;font-size:13.5px;letter-spacing:.04em}
+.back span{font-family:var(--num);font-size:10px;letter-spacing:.2em;color:var(--tx-4);text-transform:uppercase}
+
+.search{position:relative;flex:0 0 auto;width:min(300px,32vw)}
+.search input{
+  width:100%;height:40px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);color:var(--tx);padding:0 16px 0 38px;
+  font-size:13.5px;outline:none;transition:.25s;
+}
+.search input::placeholder{color:var(--tx-4)}
+.search input:focus{border-color:var(--lime);background:rgba(246,214,161,.04);box-shadow:0 0 0 3px rgba(246,214,161,.08)}
+.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:14px;height:14px;opacity:.5}
+.sug{
+  position:absolute;top:46px;left:0;right:0;max-height:320px;overflow:auto;
+  background:rgba(17,10,32,.98);border:1px solid var(--line-2);border-radius:12px;
+  backdrop-filter:blur(20px);display:none;z-index:5;padding:6px;
+}
+.sug.on{display:block}
+.sug button{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 11px;border-radius:8px;font-size:13px;transition:.18s;
+}
+.sug button:hover,.sug button.cur{background:rgba(167,139,250,.16)}
+.sug .k{color:var(--tx);font-family:var(--serif);font-size:13.5px}
+.sug .c{color:var(--tx-3);font-size:11.5px}
+.sug .lv{margin-left:auto;font-family:var(--num);font-size:11px;color:var(--lime-dim)}
+
+.filters{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);font-size:12px;color:var(--tx-3);white-space:nowrap;transition:.22s;
+  flex-shrink:0;
+}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.chip b{font-weight:400;font-family:var(--num);font-size:11px;opacity:.6}
+.chip:hover{border-color:var(--line-2);color:var(--tx-2)}
+.chip.on{border-color:currentColor;color:var(--tx);background:rgba(255,255,255,.05)}
+.chip.off{opacity:.3}
+
+.tools{display:flex;gap:6px;flex-shrink:0}
+.tool{
+  width:36px;height:36px;border-radius:9px;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--tx-2);transition:.22s;font-size:15px;
+}
+.tool:hover{border-color:var(--violet-2);color:var(--lime);background:rgba(167,139,250,.09)}
+.tool:active{transform:scale(.94)}
+.tool--home{
+  width:auto;padding:0 13px;font-size:12px;letter-spacing:.06em;
+  font-family:var(--serif);color:var(--tx-3);
+}
+
+/* ---------- 画布 ---------- */
+.stage-wrap{position:fixed;inset:var(--bar) 0 0 0;overflow:hidden;cursor:grab}
+.stage-wrap.drag{cursor:grabbing}
+.stage{width:100%;height:100%;display:block;touch-action:none}
+#world{transform-origin:0 0}
+
+.edge{stroke:#B9AEFF;fill:none;stroke-linecap:round}
+.edge.hard{stroke-opacity:.42;stroke-width:1.15}
+.edge.soft{stroke-opacity:.17;stroke-width:.9;stroke-dasharray:3 6}
+.edge.dim{stroke-opacity:.055}
+.edge.hot{stroke:var(--lime);stroke-opacity:.95;stroke-width:2}
+
+.node{cursor:pointer}
+.node circle.core{transition:r .25s,fill-opacity .25s,stroke-width .25s}
+.node circle.halo{opacity:0;transition:opacity .3s}
+.node text{
+  font-family:var(--serif);font-size:17px;fill:#E4DCF2;
+  text-anchor:middle;paint-order:stroke;stroke:#0A0B16;stroke-width:3.4;stroke-linejoin:round;
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.node:hover circle.halo{opacity:.5}
+.node:hover text{opacity:1}
+.node.dim{opacity:.14}
+.node.sel circle.core{stroke:#fff;stroke-width:2.4}
+.node.sel circle.halo{opacity:.75}
+.node.sel text{opacity:1;fill:#fff;font-weight:500}
+.node.hit text{opacity:1}
+.node.hit circle.core{stroke:var(--lime-2);stroke-width:2}
+.node.hub text{opacity:.82}
+.deep .node text{opacity:.8}
+.deep .node.dim text{opacity:0}
+
+/* 悬停时把邻居也点亮，网才会“浮”出来 */
+.node.lit circle.core{stroke:#fff;stroke-width:1.4}
+.node.lit text{opacity:.9}
+.node.fade{opacity:.32}
+.edge.lit{stroke:#F2EBFF;stroke-opacity:.95;stroke-width:1.8}
+.edge.lit.soft{stroke-opacity:.7}
+
+/* 等级带 */
+.stairs{fill:none;stroke:rgba(167,139,250,.16);stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
+.band-line{stroke-width:1}
+.band-label{
+  font-family:var(--serif);font-size:28px;font-weight:400;
+  fill:rgba(246,214,161,.88);letter-spacing:.01em;
+}
+.band-sub{font-family:var(--sans);font-size:11px;fill:rgba(226,218,240,.72);letter-spacing:.1em}
+.band-book{font-family:var(--num);font-size:9.5px;fill:rgba(188,176,206,.42);letter-spacing:.06em}
+
+/* ---------- 详情面板 ---------- */
+.panel{
+  position:fixed;top:var(--bar);right:0;bottom:0;width:400px;z-index:35;
+  background:linear-gradient(180deg,rgba(17,10,32,.98),rgba(11,6,23,.98));
+  border-left:1px solid var(--line-2);backdrop-filter:blur(24px);
+  transform:translateX(102%);transition:transform .42s cubic-bezier(.2,.8,.25,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.panel.on{transform:none}
+.p-head{padding:22px 24px 18px;border-bottom:1px solid var(--line);position:relative;flex-shrink:0}
+.p-close{position:absolute;right:16px;top:16px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--tx-3);transition:.2s}
+.p-close:hover{background:rgba(255,255,255,.06);color:var(--tx)}
+.p-dom{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.14em;color:var(--tx-3);margin-bottom:12px}
+.p-dom i{width:7px;height:7px;border-radius:50%}
+.p-ko{font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.3;letter-spacing:-.01em;margin-bottom:6px;word-break:break-word}
+.p-cn{font-size:14px;color:var(--tx-2)}
+.p-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{
+  font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);
+  color:var(--tx-3);font-family:var(--num);letter-spacing:.08em;
+}
+.tag.hi{color:var(--lime);border-color:rgba(246,214,161,.34);background:rgba(246,214,161,.06)}
+
+.p-body{overflow-y:auto;padding:22px 24px 40px;flex:1;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.3) transparent}
+.p-body::-webkit-scrollbar{width:8px}
+.p-body::-webkit-scrollbar-thumb{background:rgba(167,139,250,.28);border-radius:4px}
+.blk{margin-bottom:22px}
+.blk h4{
+  font-size:10.5px;letter-spacing:.2em;color:var(--tx-4);text-transform:uppercase;
+  font-family:var(--num);font-weight:400;margin-bottom:9px;display:flex;align-items:center;gap:8px;
+}
+.blk h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.blk p{font-size:13.5px;line-height:1.85;color:var(--tx-2)}
+.blk .ko{font-family:var(--serif);font-size:15px;color:var(--tx);line-height:2}
+.blk .ko small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--tx-3);margin-top:4px}
+.pit{border-left:2px solid var(--pink);padding-left:12px}
+.pit p{color:#F0C4D8;font-size:13px}
+.ev{border-left:2px solid var(--lime);padding-left:12px}
+.ev p{color:#E6E7AE;font-size:13px}
+.src{font-size:11px;color:var(--tx-4);line-height:1.7;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.025)}
+.src b{color:var(--tx-3);font-weight:400}
+
+.rel{display:flex;flex-direction:column;gap:5px}
+.rel button{
+  display:flex;align-items:center;gap:9px;text-align:left;padding:8px 10px;border-radius:8px;
+  background:rgba(255,255,255,.022);transition:.2s;border:1px solid transparent;
+}
+.rel button:hover{background:rgba(167,139,250,.12);border-color:var(--line-2)}
+.rel .arrow{font-size:10px;color:var(--tx-4);font-family:var(--num);flex-shrink:0;width:12px}
+.rel .t{font-family:var(--serif);font-size:12.5px;color:var(--tx);flex-shrink:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel .c{font-size:11px;color:var(--tx-4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel .w{margin-left:auto;font-size:9px;font-family:var(--num);letter-spacing:.1em;color:var(--violet-2);flex-shrink:0}
+.rel .w.soft{color:var(--tx-4)}
+.empty{font-size:12px;color:var(--tx-4);padding:6px 0}
+
+/* ---------- 进度滑杆 ---------- */
+.prog{
+  position:fixed;left:18px;bottom:18px;z-index:30;width:min(380px,calc(100vw - 36px));
+  background:rgba(13,8,26,.9);border:1px solid var(--line);border-radius:14px;
+  padding:14px 18px 12px;backdrop-filter:blur(18px);
+  transition:opacity .3s,transform .3s;
+}
+.prog.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+.prog-top{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.prog-top span{font-size:10.5px;letter-spacing:.08em;color:var(--tx-3);font-family:var(--sans);text-transform:none}
+.prog-top b{font-family:var(--num);font-size:17px;color:var(--lime);font-weight:400;margin-left:auto;white-space:nowrap}
+.prog-top b em{font-family:var(--sans);font-size:10.5px;font-style:normal;letter-spacing:.02em;color:var(--tx-3)}
+.prog-top b i{font-style:normal;font-size:11px;color:var(--tx-4)}
+.prog input[type=range]{
+  -webkit-appearance:none;width:100%;height:3px;border-radius:2px;outline:none;
+  background:linear-gradient(90deg,var(--violet) var(--p,0%),rgba(167,139,250,.16) var(--p,0%));
+}
+.prog input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 0 4px rgba(246,214,161,.16),0 0 14px rgba(246,214,161,.5);cursor:pointer;
+}
+.prog-foot{display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:var(--tx-3);margin-top:9px;font-family:var(--num);letter-spacing:.06em}
+.prog-foot span:last-child{color:var(--tx-4);text-align:right}
+
+/* ---------- 图例 ---------- */
+.legend{
+  position:fixed;right:18px;bottom:18px;z-index:30;display:flex;gap:14px;align-items:center;
+  padding:10px 15px;border-radius:12px;background:rgba(13,8,26,.86);
+  border:1px solid var(--line);backdrop-filter:blur(18px);font-size:11px;color:var(--tx-3);
+  transition:right .42s cubic-bezier(.2,.8,.25,1);
+}
+.panel.on ~ .legend{right:418px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:7px;height:7px;border-radius:50%}
+.legend .ln{width:16px;height:1px;background:var(--violet);opacity:.6}
+.legend .ln.s{background:none;border-top:1px dashed var(--violet);opacity:.5}
+
+/* ---------- 统计条 ---------- */
+.statbar{
+  position:fixed;top:calc(var(--bar) + 14px);left:18px;z-index:30;
+  display:flex;gap:18px;padding:9px 15px;border-radius:10px;
+  background:rgba(13,8,26,.7);border:1px solid var(--line);backdrop-filter:blur(14px);
+  font-size:10.5px;color:var(--tx-4);font-family:var(--num);letter-spacing:.06em;
+}
+.statbar b{color:var(--lime);font-weight:400;font-size:13px;margin-right:3px}
+
+/* ---------- 提示 ---------- */
+.hint{
+  position:fixed;top:calc(var(--bar) + 14px);left:50%;transform:translateX(-50%);z-index:31;
+  padding:8px 16px;border-radius:999px;background:rgba(13,8,26,.92);
+  border:1px solid var(--line);font-size:11.5px;color:var(--tx-3);
+  transition:opacity .5s;pointer-events:none;
+}
+.hint.hide{opacity:0}
+
+/* ---------- 移动端 ---------- */
+@media(max-width:900px){
+  :root{--bar:56px}
+  .bar{padding:0 12px;gap:10px}
+  .back span{display:inline}
+  .back > span:nth-child(2) > span{display:none}
+  .back b{display:inline;font-size:12.5px}
+  .back{padding:6px 11px 6px 7px;gap:7px}
+  .search{width:auto;flex:1;min-width:0}
+  .filters{display:none}
+  .panel{width:100%;top:auto;height:72vh;border-left:none;border-top:1px solid var(--line-2);border-radius:18px 18px 0 0;transform:translateY(102%)}
+  .panel.on{transform:none}
+  .panel.on ~ .legend{right:18px;opacity:0}
+  .prog{width:calc(100vw - 24px);left:12px;bottom:12px;padding:11px 14px 9px}
+  .legend{display:none}
+  .statbar{display:none}
+  .hint{font-size:10.5px;padding:7px 13px;max-width:calc(100vw - 24px);text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width:820px){
+  .bar{flex-wrap:wrap;height:auto;min-height:var(--bar);padding:9px 12px 8px;row-gap:8px;gap:8px}
+  .back{padding:6px 10px 6px 7px}
+  .back > span:nth-child(2){display:inline}
+  .back > span:nth-child(2) > span{display:none}
+  .search{flex:1 1 auto;width:auto;min-width:0}
+  .search input{height:38px;font-size:13px}
+  .filters{display:flex;order:3;width:100%;margin:0;gap:5px;padding-bottom:2px}
+  .chip{height:30px;padding:0 10px;font-size:11.5px}
+  .tools{display:none}
+  .statbar,.prog,.legend{display:none}
+  .stage-wrap{overflow-y:auto;overflow-x:hidden;cursor:default;-webkit-overflow-scrolling:touch}
+  .stage.flat{touch-action:auto}
+  .narrow .edge{stroke-opacity:.10}
+  .narrow .edge.hard{stroke-opacity:.13}
+  .narrow .node text{font-size:11px;stroke-width:3}
+  .narrow .band-label{font-size:22px}
+  .narrow .band-sub{font-size:10px}
+  .narrow .edge.hot{stroke-opacity:.85}
+  .panel{width:100%;border-left:none}
+  .hint{left:auto;right:12px;top:auto;transform:none;bottom:14px;font-size:10.5px;white-space:nowrap;padding:6px 12px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="back" href="index.html" aria-label="返回封面">
+    <span class="seal" aria-hidden="true">한</span>
+    <span><b style="display:block;font-family:var(--serif);font-size:13.5px">韩语星图</b><span>KOREAN KG</span></span>
+  </a>
+  <div class="search">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜语法点、韩文形、中文义…" autocomplete="off" aria-label="搜索知识点">
+    <div class="sug" id="sug" role="listbox"></div>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="领域筛选"></div>
+  <div class="tools">
+    <a class="tool tool--home" href="index.html" title="返回首页" aria-label="返回首页">封面</a>
+    <button class="tool" id="zin" title="放大" aria-label="放大">+</button>
+    <button class="tool" id="zout" title="缩小" aria-label="缩小">−</button>
+    <button class="tool" id="fit" title="复位" aria-label="复位视图">⌖</button>
+  </div>
+</header>
+
+<div class="statbar" id="statbar"></div>
+<div class="hint" id="hint">滚轮缩放 · 拖拽平移 · 点击节点看详情</div>
+
+<div class="stage-wrap" id="stageWrap">
+  <svg class="stage" id="stage" role="application" aria-label="韩语知识图谱画布">
+    <g id="world">
+      <g id="backdrop"></g>
+      <g id="bands"></g>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </g>
+  </svg>
+</div>
+
+<aside class="panel" id="panel" aria-label="知识点详情" aria-hidden="true">
+  <div class="p-head">
+    <button class="p-close" id="pclose" aria-label="关闭详情">✕</button>
+    <div class="p-dom" id="pdom"><i></i><span>—</span></div>
+    <h2 class="p-ko" id="pko" lang="ko">—</h2>
+    <p class="p-cn" id="pcn">—</p>
+    <div class="p-meta" id="pmeta"></div>
+  </div>
+  <div class="p-body" id="pbody"></div>
+</aside>
+
+<div class="prog" id="prog">
+  <div class="prog-top">
+    <span>学习进度</span>
+    <b id="pstat" aria-label="已点亮 0 / 222 个知识点"><em>已点亮 </em><i id="pnum">0</i> / <i id="ptot">0</i><em> 个知识点</em></b>
+  </div>
+  <input type="range" id="range" min="0" max="60" value="0" step="1" aria-label="学习进度：按课时推进，当前第 0 / 60 课" aria-valuetext="第 0 / 60 课，已点亮 0 / 222 个知识点">
+  <div class="prog-foot"><span id="pfrom">1급 第1课</span><span id="pto">拖到你的进度</span></div>
+</div>
+
+<div class="legend">
+  <span><i style="background:#D9F53C"></i>문법</span>
+  <span><i style="background:#7FE3C8"></i>음운</span>
+  <span><i style="background:#FBBF6B"></i>어휘</span>
+  <span><i style="background:#F472B6"></i>높임</span>
+  <span><i style="background:#A78BFA"></i>담화</span>
+  <span><i class="ln"></i>必要先修</span>
+  <span><i class="ln s"></i>建议先修</span>
+</div>
+
+<script src="data/hangeul-taxonomy.js"></script>
+<script>
+(function(){
+  "use strict";
+  var K = window.HANGEUL_KG;
+  if (!K) { document.body.innerHTML = '<p style="padding:40px;color:#fff">数据层加载失败，请用本地服务打开：python3 -m http.server</p>'; return; }
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function(id){ return document.getElementById(id); };
+  var el = function(tag, attrs){
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  };
+
+  /* ============ 1. 布局：分层力导向 ============ */
+  /* 六个等级带（6급 在上、1급 在下）。y 被约束在带内，x 交给力导向：
+     先修关系当弹簧把相关知识点吸成一簇，带内斥力把无关的推开，
+     定期把塌缩的带按分位拉回画幅。结果不是「一行排开」，
+     而是六条云带里各自结团、跨带连成蛛网。
+     窄屏走同一套算法，只是画幅变窄、带子变高，让它纵向滚。 */
+  var NARROW = window.matchMedia("(max-width: 820px)").matches;
+
+  var PAD_X = NARROW ? 28 : 168,
+      PAD_TOP = NARROW ? 56 : 36,
+      BAND_H = NARROW ? 196 : 136,
+      BAND_GAP = NARROW ? 12 : 2;
+  var WORLD_W = NARROW
+    ? Math.min(430, Math.max(340, document.documentElement.clientWidth || 390))
+    : 1600;
+  var LVN = K.LEVELS.length;
+
+  /* 层高不平均分配。1급 有 69 个点、6급 只有 14 个，等高的话底层必然挤爆。
+     按点数的 0.62 次方分配高度：点多的层拿到更高的带，六条带因此高矮不一，
+     顺带也就没有了「六行等分表格」的规整感。 */
+  var TOT_H = 790;
+  var _w = [], _sum = 0;
+  K.LEVELS.forEach(function(lv, L){
+    _w[L] = Math.pow(Math.max(lv.count || 1, 6), .62);
+    _sum += _w[L];
+  });
+  var NCOLS = 7;                       /* 窄屏每行放几个点 */
+  var bands = [], y = PAD_TOP;
+  K.LEVELS.slice().reverse().forEach(function(lv, i){
+    var L = LVN - 1 - i;
+    var h;
+    if (NARROW){
+      h = 58 + Math.ceil((lv.count || 1) / NCOLS) * 31;
+    } else {
+      h = Math.max(96, (TOT_H - BAND_GAP * (LVN - 1)) * _w[L] / _sum);
+    }
+    bands.push({ lv: lv, y0: y, h: h, cy: y + h / 2, x0: 0, x1: 0 });
+    y += h + BAND_GAP;
+  });
+  var WORLD_H = y - BAND_GAP + (NARROW ? 20 : 40);
+
+  var DOM_ORDER = {};
+  K.DOMAINS.forEach(function(d, i){ DOM_ORDER[d.id] = i; });
+
+  function hash01(s){
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 10007) / 10007;
+  }
+
+  /* 半径先定，松弛要用；连接越多越大 */
+  K.NODES.forEach(function(n){
+    var w = Math.pow(Math.min(n.rel, 12), .72);
+    n.r = NARROW ? 3.6 + w * 1.35 : 4.4 + w * 2.55;
+  });
+
+  var GUT = PAD_X;
+  var maxX = WORLD_W - PAD_X, availW = maxX - GUT;
+
+  K.LEVELS.forEach(function(lv, L){
+    var bi = LVN - 1 - L;                 /* 1급 → 最下面一条带 */
+    var arr = K.NODES.filter(function(n){ return n.l === L; });
+    arr.sort(function(a, b){
+      if (a.no !== b.no) return a.no - b.no;
+      if (DOM_ORDER[a.k] !== DOM_ORDER[b.k]) return DOM_ORDER[a.k] - DOM_ORDER[b.k];
+      return a.id < b.id ? -1 : 1;
+    });
+    var n = arr.length, i;
+
+    /* 这一层可占的宽度：节点少的层级自然收窄，六条带叠起来仍是逐级收窄的塔 */
+    var need = 0;
+    for (i = 0; i < n - 1; i++) need += arr[i].r + arr[i + 1].r + 9;
+    /* 宽度只由这一层的点数决定：点多的层自然宽、点少的自然窄。
+       不再用「每上一级收窄 11.5%」这种人為 taper——那会把六层压成标准梯形。 */
+    var span = Math.min(availW, Math.max(need * 1.62, 200));
+    var x0 = GUT + (availW - span) / 2, x1 = x0 + span;
+    bands[bi].x0 = x0; bands[bi].x1 = x1; bands[bi].span = span;
+
+    /* 窄屏没有横向余量，交给力导向会被斥力推到边上排成一列。
+       改成网格落位 + 抖动：读起来是散点云，但每个点都有位置。 */
+    if (NARROW){
+      var cw = (WORLD_W - 16) / NCOLS;
+      for (i = 0; i < n; i++){
+        arr[i].x = 8 + ((i % NCOLS) + .5) * cw + (hash01(arr[i].id + "gx") * 2 - 1) * cw * .26;
+        arr[i].y = bands[bi].y0 + 54 + Math.floor(i / NCOLS) * 31
+                 + (hash01(arr[i].id + "gy") * 2 - 1) * 7;
+        arr[i].vx = 0; arr[i].vy = 0;
+        arr[i].band = bi;
+        arr[i].hub = false;
+      }
+      bands[bi].arr = arr;
+      return;
+    }
+
+    /* 初值：等距铺开 + 哈希抖动，力导向只做局部调整，不打乱全局顺序 */
+    for (i = 0; i < n; i++){
+      var h2 = hash01(arr[i].id + "|y");
+      arr[i].x = n === 1 ? (x0 + x1) / 2 : x0 + span * (i / (n - 1));
+      arr[i].y = bands[bi].cy + (h2 * 2 - 1) * (bands[bi].h / 2 - (NARROW ? 14 : 20));
+      arr[i].vx = 0; arr[i].vy = 0;
+      arr[i].band = bi;
+      arr[i].hub = arr[i].rel >= 6;
+    }
+    bands[bi].arr = arr;
+  });
+
+  /* 每层再点出三个最枢纽的名字：全图缩到一屏时，靠这些字锚住视线 */
+  bands.forEach(function(b){
+    b.arr.forEach(function(N){ N.hub = N.rel >= 6; });
+    b.arr.slice().sort(function(p, q){ return q.rel - p.rel; })
+      .slice(0, 3).forEach(function(N){ N.hub = true; });
+  });
+
+  /* ---- 力学松弛：靠斥力和弹簧自己结团，再定期把整层"撑开" ----
+     ① 斥力——同层内互相推开，留出空隙；
+     ② 弹簧——同层的边连 x 带 y，于是结小团；跨层的边只连 x；
+     ③ 撑开——每 14 轮把各层按分位做一次仿射拉伸，铺满带宽与带高。
+        仿射不改局部疏密，所以簇还是簇，只是不再缩成一小坨。 */
+  (function relax(){
+    if (NARROW) return;               /* 窄屏走网格，不进力导向 */
+    var ITER = NARROW ? 320 : 260;
+    var REP = NARROW ? 1150 : 2700;
+    var pairs = [];
+    K.EDGES.forEach(function(e){
+      var a = K.byId(e.s), b = K.byId(e.t);
+      if (a && b) pairs.push({
+        a: a, b: b,
+        k: e.w === "soft" ? .010 : .021,
+        L: e.w === "soft" ? 138 : 96,
+        same: a.band === b.band
+      });
+    });
+
+    function fillX(b){
+      var arr = b.arr, n = arr.length, i, xs = [];
+      if (n < 4) return;
+      for (i = 0; i < n; i++) xs.push(arr[i].x);
+      xs.sort(function(p, q){ return p - q; });
+      var lo = xs[Math.floor((n - 1) * .04)], hi = xs[Math.floor((n - 1) * .96)];
+      if (hi - lo < 1) return;
+      var sc = Math.min(3.6, (b.x1 - b.x0) * .84 / (hi - lo));
+      if (sc < 1.02) return;
+      var cx = (b.x0 + b.x1) / 2, cm = (lo + hi) / 2;
+      for (i = 0; i < n; i++) arr[i].x = cx + (arr[i].x - cm) * sc;
+    }
+    function fillY(b){
+      var arr = b.arr, n = arr.length, i, ys = [];
+      if (n < 4) return;
+      var half = b.h / 2 - (NARROW ? 12 : 18);
+      for (i = 0; i < n; i++) ys.push(arr[i].y);
+      ys.sort(function(p, q){ return p - q; });
+      var lo = ys[Math.floor((n - 1) * .05)], hi = ys[Math.floor((n - 1) * .95)];
+      if (hi - lo < 1){
+        for (i = 0; i < n; i++)
+          arr[i].y = b.cy + (hash01(arr[i].id + "|y2") * 2 - 1) * half;
+        return;
+      }
+      var sc = Math.min(2.4, half * 1.65 / (hi - lo));
+      if (sc < 1.02) return;
+      var cm = (lo + hi) / 2;
+      for (i = 0; i < n; i++) arr[i].y = b.cy + (arr[i].y - cm) * sc;
+    }
+
+    for (var it = 0; it < ITER; it++){
+      var cool = 1 - it / ITER * .45;
+
+      bands.forEach(function(b){
+        var arr = b.arr, n = arr.length, i, j, A, B;
+        for (i = 0; i < n; i++){ arr[i].fx = 0; arr[i].fy = 0; }
+
+        for (i = 0; i < n; i++){
+          A = arr[i];
+          for (j = i + 1; j < n; j++){
+            B = arr[j];
+            var dx = B.x - A.x, dy = B.y - A.y;
+            var d2 = dx * dx + dy * dy + 70;
+            var d = Math.sqrt(d2);
+            var f = REP / d2 * cool;
+            var ux = dx / d, uy = dy / d;
+            A.fx -= ux * f; A.fy -= uy * f;
+            B.fx += ux * f; B.fy += uy * f;
+          }
+        }
+
+        var mid = (b.x0 + b.x1) / 2;
+        for (i = 0; i < n; i++){
+          var N = arr[i];
+          N.fy += (b.cy - N.y) * .0120;           /* 很弱的纵向回复，只为不越出本层 */
+          N.fx += (mid - N.x) * .0006;
+        }
+      });
+
+      for (var p = 0; p < pairs.length; p++){
+        var e2 = pairs[p], A2 = e2.a, B2 = e2.b;
+        var ddx = B2.x - A2.x;
+        var ddy = e2.same ? (B2.y - A2.y) : 0;
+        var dd = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+        var s = (dd - e2.L) / dd * e2.k * cool;
+        A2.fx += ddx * s; A2.fy += ddy * s;
+        B2.fx -= ddx * s; B2.fy -= ddy * s;
+      }
+
+      bands.forEach(function(b){
+        var arr = b.arr, n = arr.length, i;
+        for (i = 0; i < n; i++){
+          var N = arr[i];
+          N.vx = (N.vx + N.fx) * .84;
+          N.vy = (N.vy + N.fy) * .84;
+          var sp = Math.sqrt(N.vx * N.vx + N.vy * N.vy);
+          if (sp > 12){ N.vx *= 12 / sp; N.vy *= 12 / sp; }
+          N.x += N.vx; N.y += N.vy;
+          N.x = Math.max(b.x0 + N.r, Math.min(b.x1 - N.r, N.x));
+          var pad = (NARROW ? 12 : 18) + N.r * .5;
+          N.y = Math.max(b.cy - b.h / 2 + pad, Math.min(b.cy + b.h / 2 - pad, N.y));
+        }
+      });
+
+      if (it % 14 === 13 || it === ITER - 1){
+        bands.forEach(function(b){
+          fillX(b); fillY(b);
+          b.arr.forEach(function(N){
+            N.x = Math.max(b.x0 + N.r, Math.min(b.x1 - N.r, N.x));
+            var pad = (NARROW ? 12 : 18) + N.r * .5;
+            N.y = Math.max(b.cy - b.h / 2 + pad, Math.min(b.cy + b.h / 2 - pad, N.y));
+          });
+        });
+      }
+    }
+  })();
+
+  /* 窄屏不再改网格：同一套力导向，画幅收窄、带子拉高，
+     一屏放不下就纵向滚动——手机上也能看到同一张网。 */
+
+  /* ============ 2. 绘制 ============ */
+  var gBands = $("bands"), gEdges = $("edges"), gNodes = $("nodes");
+
+  /* 底纹：细点阵 + 极淡的 ㅎ 水印，让大片暗场不空 */
+  (function backdrop(){
+    var gb = $("backdrop");
+    var pat = el("pattern", { id: "dotgrid", width: "34", height: "34", patternUnits: "userSpaceOnUse" });
+    pat.appendChild(el("circle", { cx: "1", cy: "1", r: "1", fill: "#A78BFA", "fill-opacity": ".13" }));
+    gb.appendChild(pat);
+    gb.appendChild(el("rect", {
+      x: -260, y: -220, width: WORLD_W + 520, height: WORLD_H + 440, fill: "url(#dotgrid)"
+    }));
+    var wm = el("text", {
+      x: WORLD_W / 2, y: WORLD_H / 2 + 250, "text-anchor": "middle",
+      "font-family": "Noto Serif KR, Apple SD Gothic Neo, serif", "font-size": "760",
+      fill: "#D9F53C", "fill-opacity": ".022"
+    });
+    wm.textContent = "ㅎ";
+    if (!NARROW) gb.appendChild(wm);
+  })();
+
+  /* 六条层带：不再画台面台阶级，改成被光扫过的暗带 + 一条中轴，
+     「层」还在，但视觉上不再是六个行条，而是一张网摊开的六个纬度。 */
+  (function drawBands(){
+    if (NARROW) return;
+    bands.forEach(function(b, i){
+      /* 只在层左端留一根短刻度，不画横贯整行的条。
+         一条横贯的带＝一行表格；一根刻度＝一个高度。 */
+      var lx0 = b.x0 - 34;
+      gBands.appendChild(el("line", {
+        x1: lx0, y1: b.cy - 16, x2: lx0, y2: b.cy + 16,
+        stroke: "#C4AEFB", "stroke-opacity": ".30", "stroke-width": "1",
+        "stroke-linecap": "round"
+      }));
+    });
+  })();
+
+  bands.forEach(function(b){
+    if (NARROW){
+      var t1 = el("text", { x: b.x0, y: b.y0 + 30, class: "band-label", "text-anchor": "start" });
+      t1.textContent = b.lv.label;
+      gBands.appendChild(t1);
+      var t2 = el("text", { x: b.x0 + 40, y: b.y0 + 28, class: "band-sub", "text-anchor": "start" });
+      t2.textContent = b.lv.ko + " · " + (b.lv.id < 2 ? b.lv.book + " 目录参考" : "难度参考");
+      gBands.appendChild(t2);
+      var t3 = el("text", { x: b.x1, y: b.y0 + 28, class: "band-sub", "text-anchor": "end" });
+      t3.textContent = b.lv.count + " 点";
+      gBands.appendChild(t3);
+      return;
+    }
+    /* 等级标签：贴在带的左端外侧，右对齐，随阶梯逐级内收 */
+    var lx = b.x0 - 40;
+    var num = el("text", { x: lx, y: b.cy + 3, class: "band-label", "text-anchor": "end" });
+    num.textContent = b.lv.label;
+    gBands.appendChild(num);
+
+    var sub = el("text", { x: lx, y: b.cy + 24, class: "band-sub", "text-anchor": "end" });
+    sub.textContent = b.lv.ko + " · " + b.lv.count + " 点";
+    gBands.appendChild(sub);
+  });
+
+  /* 边：弧线，不是直连。跨层的关系被拉成一道弓，交叠起来才像织出来的网 */
+  var edgeEls = [], edgeKinds = {};
+  K.EDGES.forEach(function(e){
+    edgeKinds[e.s + ">" + e.t] = e.w;
+    var a = K.byId(e.s), b = K.byId(e.t);
+    if (!a || !b) return;
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var bow = Math.min(56, len * .17);
+    var cx1 = (a.x + b.x) / 2 - dy / len * bow;
+    var cy1 = (a.y + b.y) / 2 + dx / len * bow;
+    var path = el("path", {
+      d: "M" + a.x.toFixed(1) + "," + a.y.toFixed(1) +
+         " Q" + cx1.toFixed(1) + "," + cy1.toFixed(1) +
+         " " + b.x.toFixed(1) + "," + b.y.toFixed(1),
+      class: "edge " + e.w
+    });
+    gEdges.appendChild(path);
+    edgeEls.push({ e: e, dom: path });
+  });
+
+  /* 节点 */
+  var nodeEls = {};
+  var domBy = K.DOMAINS.reduce(function(m, d){ m[d.id] = d; return m; }, {});
+
+  /* 标名去重：同一层里按 x 排队，前一个名字还没让开就先不显示，
+     否则 1급 那 69 个点会糊成一团字 */
+  (function pickLabels(){
+    var byBand = {};
+    K.NODES.forEach(function(n){ if (n.hub) (byBand[n.band] || (byBand[n.band] = [])).push(n); });
+    Object.keys(byBand).forEach(function(bi){
+      var arr = byBand[bi].sort(function(p, q){ return p.x - q.x; });
+      var last = -1e9;
+      arr.forEach(function(n){
+        if (n.x - bands[bi].x0 < 54){ n.hub = false; return; }
+        var w = n.ko.length * (NARROW ? 11.5 : 10.4);
+        if (n.x - w / 2 < last + (NARROW ? 12 : 20)){ n.hub = false; return; }
+        last = n.x + w / 2;
+      });
+    });
+  })();
+
+  K.NODES.forEach(function(n){
+    var d = domBy[n.k];
+    var g = el("g", { class: "node", "data-id": n.id, tabindex: "0", role: "button",
+      "aria-label": n.ko + " " + n.cn + "，" + n.rel + " 条连接" });
+    var halo = el("circle", { cx: n.x, cy: n.y, r: n.r * 2.6, fill: d.c, class: "halo",
+      opacity: "0", filter: "url(#nglow)" });
+    var core = el("circle", { cx: n.x, cy: n.y, r: n.r, fill: d.c,
+      "fill-opacity": ".92", stroke: d.c, "stroke-width": "1", class: "core" });
+    var above = n.y >= bands[n.band].cy;
+    var tx = el("text", { x: n.x, y: above ? n.y - n.r - 7 : n.y + n.r + 12 });
+    tx.textContent = n.ko;
+    if (n.hub){
+      g.setAttribute("class", "node hub");
+      /* 行首 60 单位内不放名字，避免压到左侧等级标签 */
+      if (n.x - bands[n.band].x0 < 60) tx.textContent = "";
+    }
+    g.appendChild(halo); g.appendChild(core); g.appendChild(tx);
+    gNodes.appendChild(g);
+    nodeEls[n.id] = { g: g, core: core, halo: halo, text: tx, n: n };
+  });
+
+  /* 光晕滤镜 */
+  var defs = el("defs");
+  var f = el("filter", { id: "nglow", x: "-80%", y: "-80%", width: "260%", height: "260%" });
+  var fb = el("feGaussianBlur", { stdDeviation: "7" });
+  f.appendChild(fb); defs.appendChild(f);
+  $("world").insertBefore(defs, gBands);
+
+  /* ============ 3. 视图变换 ============ */
+  var world = $("world"), stage = $("stage"), wrap = $("stageWrap");
+  var view = { k: 1, x: 0, y: 0 };
+  var MIN_K = .18, MAX_K = 3.4;
+
+  if (NARROW){
+    document.documentElement.classList.add("narrow");
+    var barEl = document.querySelector(".bar");
+    var syncBar = function(){
+      document.documentElement.style.setProperty("--bar", barEl.offsetHeight + "px");
+    };
+    syncBar(); setTimeout(syncBar, 120);
+  }
+
+  function apply(){
+    world.setAttribute("transform", "translate(" + view.x + "," + view.y + ") scale(" + view.k + ")");
+    stage.classList.toggle("zoomed", view.k >= 1.05);
+    stage.classList.toggle("deep", view.k >= 1.95);
+  }
+  /* 内容真实包围盒：节点 + 层刻度标签。fit 照它缩放，
+     而不是照 WORLD_W/WORLD_H 这种名义画布，否则图永远缩在正中一小块。 */
+  var FIT = (function(){
+    var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    K.NODES.forEach(function(n){
+      if (n.x - n.r < mnx) mnx = n.x - n.r;
+      if (n.x + n.r > mxx) mxx = n.x + n.r;
+      if (n.y - n.r < mny) mny = n.y - n.r;
+      if (n.y + n.r > mxy) mxy = n.y + n.r;
+    });
+    if (!NARROW){
+      bands.forEach(function(b){
+        if (b.x0 - 78 < mnx) mnx = b.x0 - 78;
+        if (b.cy - 30 < mny) mny = b.cy - 30;
+        if (b.cy + 30 > mxy) mxy = b.cy + 30;
+      });
+    }
+    return { x: mnx - 14, y: mny - 12, w: (mxx - mnx) + 28, h: (mxy - mny) + 24 };
+  })();
+
+  function fit(){
+    var r = wrap.getBoundingClientRect();
+    if (NARROW){
+      /* 窄屏：1:1 渲染，靠页面纵向滚动浏览，不再做整图缩放 */
+      view.k = 1; view.x = 0; view.y = 0;
+      stage.setAttribute("width", WORLD_W);
+      stage.setAttribute("height", WORLD_H);
+      stage.style.width = WORLD_W + "px";
+      stage.style.maxWidth = "100%";
+      stage.style.margin = "0 auto";
+      stage.style.display = "block";
+      stage.style.height = WORLD_H + "px";
+      stage.classList.add("flat");
+      apply();
+      return;
+    }
+    /* 底部留给进度卡与图例，避免遮住最下一级 */
+    var UI_B = 108, UI_T = 30;
+    var h = Math.max(240, r.height - UI_B - UI_T);
+    var k = Math.min(r.width / FIT.w, h / FIT.h) * .985;
+    view.k = k;
+    view.x = (r.width - FIT.w * k) / 2 - FIT.x * k;
+    view.y = UI_T + (h - FIT.h * k) / 2 - FIT.y * k;
+    apply();
+  }
+  function zoomAt(factor, px, py){
+    var k2 = Math.max(MIN_K, Math.min(MAX_K, view.k * factor));
+    var ratio = k2 / view.k;
+    view.x = px - (px - view.x) * ratio;
+    view.y = py - (py - view.y) * ratio;
+    view.k = k2;
+    apply();
+  }
+
+  /* 拖拽 */
+  var drag = null;
+  wrap.addEventListener("pointerdown", function(ev){
+    if (NARROW) return;
+    if (ev.target.closest(".node")) return;
+    drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y, moved: false };
+    wrap.classList.add("drag");
+    wrap.setPointerCapture(ev.pointerId);
+  });
+  wrap.addEventListener("pointermove", function(ev){
+    if (!drag) return;
+    var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    view.x = drag.vx + dx; view.y = drag.vy + dy;
+    apply();
+  });
+  function endDrag(){ drag = null; wrap.classList.remove("drag"); }
+  wrap.addEventListener("pointerup", endDrag);
+  wrap.addEventListener("pointercancel", endDrag);
+
+  /* 滚轮 */
+  wrap.addEventListener("wheel", function(ev){
+    if (NARROW) return;
+    ev.preventDefault();
+    var r = wrap.getBoundingClientRect();
+    var f = ev.deltaY > 0 ? .9 : 1.1;
+    zoomAt(f, ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+
+  /* 双指缩放 */
+  var pts = {};
+  wrap.addEventListener("pointerdown", function(ev){ pts[ev.pointerId] = ev; });
+  wrap.addEventListener("pointerup", function(ev){ delete pts[ev.pointerId]; });
+  wrap.addEventListener("pointercancel", function(ev){ delete pts[ev.pointerId]; });
+
+  /* 按钮 */
+  $("zin").onclick = function(){ var r = wrap.getBoundingClientRect(); zoomAt(1.28, r.width/2, r.height/2); };
+  $("zout").onclick = function(){ var r = wrap.getBoundingClientRect(); zoomAt(.78, r.width/2, r.height/2); };
+  $("fit").onclick = fit;
+  addEventListener("resize", function(){ fit(); });
+
+  /* ============ 4. 选中与详情 ============ */
+  var panel = $("panel"), sel = null;
+
+  function clearHot(){
+    edgeEls.forEach(function(o){ o.dom.classList.remove("hot"); });
+    Object.keys(nodeEls).forEach(function(id){ nodeEls[id].g.classList.remove("sel"); });
+  }
+
+  function select(id, focus){
+    var n = K.byId(id);
+    if (!n) return;
+    clearHot();
+    sel = id;
+    var ne = nodeEls[id];
+    ne.g.classList.add("sel");
+
+    /* 高亮相连的边与节点 */
+    edgeEls.forEach(function(o){
+      if (o.e.s === id || o.e.t === id) o.dom.classList.add("hot");
+    });
+
+    var d = domBy[n.k];
+    $("pdom").innerHTML = '<i style="background:' + d.c + '"></i><span>' + d.ko + ' · ' + d.cn + '</span>';
+    $("pko").textContent = n.ko;
+    $("pcn").textContent = n.cn;
+
+    var lv = K.LEVELS[n.l];
+    $("pmeta").innerHTML =
+      '<span class="tag hi">' + lv.label + '</span>' +
+      '<span class="tag">' + K.sourceTag(n) + '</span>' +
+      '<span class="tag">' + n.rel + ' 条先修连接</span>';
+
+    var h = "";
+    h += '<div class="blk"><h4>说明</h4><p>' + esc(n.des) + '</p></div>';
+    if (n.ex) h += '<div class="blk"><h4>例句</h4><p class="ko">' + esc(n.ex) + '</p></div>';
+    if (n.pit) h += '<div class="blk pit"><h4>易错点</h4><p>' + esc(n.pit) + '</p></div>';
+    if (n.ev) h += '<div class="blk ev"><h4>自测标准</h4><p>' + esc(n.ev) + '</p></div>';
+
+    h += '<div class="blk"><h4>先修 · 学习参考</h4><div class="rel">' +
+         (n.pre.length ? n.pre.map(function(pid){
+            var p = K.byId(pid);
+            return p ? relBtn(p, "←", edgeKinds[pid + ">" + id]) : "";
+          }).join("") : '<p class="empty">无前置依赖，可从这里开始</p>') + '</div></div>';
+
+    h += '<div class="blk"><h4>进阶 · 学会后可看</h4><div class="rel">' +
+         (n.unlock.length ? n.unlock.map(function(uid){
+            var u = K.byId(uid);
+            return u ? relBtn(u, "→", edgeKinds[id + ">" + uid]) : "";
+          }).join("") : '<p class="empty">当前末端节点</p>') + '</div></div>';
+
+    if (n.compare.length) {
+      h += '<div class="blk"><h4>对照学习</h4><div class="rel">' + n.compare.map(function(cid){
+        return relBtn(K.byId(cid), "↔", "");
+      }).join("") + '</div></div>';
+    }
+    h += '<div class="blk"><h4>数据来源</h4><p class="src">' + esc(K.sourceNote(n)) + '</p></div>';
+
+    $("pbody").innerHTML = h;
+    $("pbody").scrollTop = 0;
+
+    panel.classList.add("on");
+    panel.setAttribute("aria-hidden", "false");
+
+    if (focus){
+      var r = wrap.getBoundingClientRect();
+      var k = Math.max(view.k, 1.1);
+      var tx = r.width / 2 - (r.width > 900 ? 200 : 0);
+      view.x = tx - n.x * k;
+      view.y = r.height / 2 - n.y * k;
+      view.k = k;
+      apply();
+    }
+  }
+
+  function relBtn(p, arrow, w){
+    return '<button data-go="' + p.id + '">' +
+      '<span class="arrow">' + arrow + '</span>' +
+      '<span class="t">' + esc(p.ko) + '</span>' +
+      '<span class="c">' + esc(p.cn) + '</span>' +
+      '<span class="w ' + (w === "soft" ? "soft" : "") + '">' + (w === "soft" ? "建议" : "") + '</span>' +
+    '</button>';
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  $("pbody").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-go]");
+    if (b) select(b.getAttribute("data-go"), true);
+  });
+  $("pclose").onclick = function(){ panel.classList.remove("on"); panel.setAttribute("aria-hidden","true"); clearHot(); sel = null; };
+
+  /* ---- 悬停：光标压住一个点，它的整条关系链亮起来，网就浮出来了 ---- */
+  var nbr = {};
+  K.EDGES.forEach(function(e){
+    (nbr[e.s] || (nbr[e.s] = [])).push(e.t);
+    (nbr[e.t] || (nbr[e.t] = [])).push(e.s);
+  });
+  var litId = null;
+  function light(id){
+    if (litId === id) return;
+    litId = id;
+    if (!id){
+      Object.keys(nodeEls).forEach(function(k){ nodeEls[k].g.classList.remove("lit", "fade"); });
+      edgeEls.forEach(function(o){ o.dom.classList.remove("lit"); });
+      return;
+    }
+    var set = {}; set[id] = 1;
+    (nbr[id] || []).forEach(function(k){ set[k] = 1; });
+    Object.keys(nodeEls).forEach(function(k){
+      nodeEls[k].g.classList.toggle("fade", !set[k]);
+      nodeEls[k].g.classList.toggle("lit", !!set[k]);
+    });
+    edgeEls.forEach(function(o){
+      o.dom.classList.toggle("lit", o.e.s === id || o.e.t === id);
+    });
+  }
+  gNodes.addEventListener("pointerover", function(ev){
+    var g = ev.target.closest(".node");
+    if (g) light(g.getAttribute("data-id"));
+  });
+  gNodes.addEventListener("pointerout", function(ev){
+    if (ev.target.closest(".node")) light(null);
+  });
+
+  gNodes.addEventListener("click", function(ev){
+    var g = ev.target.closest(".node");
+    if (g) select(g.getAttribute("data-id"), false);
+  });
+  gNodes.addEventListener("keydown", function(ev){
+    var g = ev.target.closest(".node");
+    if (g && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); select(g.getAttribute("data-id"), false); }
+  });
+
+  /* ============ 5. 搜索 ============ */
+  var q = $("q"), sug = $("sug"), cur = -1, hits = [];
+  function norm(s){ return String(s).toLowerCase(); }
+  q.addEventListener("input", function(){
+    var v = norm(q.value.trim());
+    obj_clearHit();
+    if (!v){ sug.classList.remove("on"); return; }
+    hits = K.NODES.filter(function(n){
+      return norm(n.ko).indexOf(v) > -1 || norm(n.cn).indexOf(v) > -1 || norm(n.des).indexOf(v) > -1;
+    }).slice(0, 9);
+    if (!hits.length){ sug.classList.remove("on"); return; }
+    sug.innerHTML = hits.map(function(n, i){
+      return '<button data-i="' + i + '" class="' + (i === 0 ? "cur" : "") + '">' +
+        '<span class="k">' + esc(n.ko) + '</span>' +
+        '<span class="c">' + esc(n.cn) + '</span>' +
+        '<span class="lv">' + K.LEVELS[n.l].label + '</span></button>';
+    }).join("");
+    sug.classList.add("on");
+    cur = 0;
+    hits.forEach(function(n){ nodeEls[n.id].g.classList.add("hit"); });
+  });
+  function obj_clearHit(){
+    Object.keys(nodeEls).forEach(function(id){ nodeEls[id].g.classList.remove("hit"); });
+  }
+  sug.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-i]");
+    if (!b) return;
+    var n = hits[+b.getAttribute("data-i")];
+    sug.classList.remove("on"); q.blur();
+    select(n.id, true);
+  });
+  q.addEventListener("keydown", function(ev){
+    if (!hits.length) return;
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp"){
+      ev.preventDefault();
+      cur = Math.max(0, Math.min(hits.length - 1, cur + (ev.key === "ArrowDown" ? 1 : -1)));
+      Array.prototype.forEach.call(sug.children, function(c, i){ c.classList.toggle("cur", i === cur); });
+    } else if (ev.key === "Enter"){
+      ev.preventDefault();
+      select(hits[cur].id, true);
+      sug.classList.remove("on"); q.blur();
+    } else if (ev.key === "Escape"){
+      sug.classList.remove("on"); obj_clearHit();
+    }
+  });
+  document.addEventListener("click", function(ev){
+    if (!ev.target.closest(".search")) sug.classList.remove("on");
+  });
+
+  /* ============ 6. 领域筛选 ============ */
+  var active = {};
+  K.DOMAINS.forEach(function(d){ active[d.id] = true; });
+  $("filters").innerHTML = K.DOMAINS.map(function(d){
+    return '<button class="chip on" data-d="' + d.id + '" style="color:' + d.c + '">' +
+      '<i></i>' + d.ko + ' <b>' + d.n + '</b></button>';
+  }).join("");
+  $("filters").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-d]");
+    if (!b) return;
+    var id = b.getAttribute("data-d");
+    active[id] = !active[id];
+    b.classList.toggle("on", active[id]);
+    b.classList.toggle("off", !active[id]);
+    applyDim();
+  });
+  function applyDim(){
+    K.NODES.forEach(function(n){
+      nodeEls[n.id].g.classList.toggle("dim", !active[n.k]);
+    });
+    edgeEls.forEach(function(o){
+      var a = K.byId(o.e.s), b = K.byId(o.e.t);
+      o.dom.classList.toggle("dim", !(active[a.k] && active[b.k]));
+    });
+  }
+
+  /* ============ 7. 学习进度 ============ */
+  var order = K.LESSONS.slice().sort(function(a, b){ return (a.bk - b.bk) || (a.no - b.no); });
+  var range = $("range");
+  range.max = order.length;
+  $("ptot").textContent = K.NODES.length;
+
+  function progress(idx){
+    var done = {};
+    order.slice(0, idx).forEach(function(l){ done[l.id] = 1; });
+    var lit = 0;
+    K.NODES.forEach(function(n){
+      var on = !!done[n.ls];
+      if (on) lit++;
+      nodeEls[n.id].core.setAttribute("fill-opacity", on ? ".96" : ".26");
+      nodeEls[n.id].core.setAttribute("r", on ? n.r : n.r * .72);
+    });
+    $("pnum").textContent = lit;
+    $("pstat").setAttribute("aria-label", "已点亮 " + lit + " / " + K.NODES.length + " 个知识点");
+    range.setAttribute("aria-valuetext", "第 " + idx + " / " + order.length + " 课，已点亮 " + lit + " / " + K.NODES.length + " 个知识点");
+    var p = (idx / order.length * 100).toFixed(1);
+    range.style.setProperty("--p", p + "%");
+    var l = order[Math.max(0, idx - 1)];
+    $("pfrom").textContent = "第 " + idx + " / " + order.length + " 课";
+    $("pto").textContent = idx === 0 ? "拖到你的进度"
+      : (K.LEVELS[l.level].label + " 第" + l.no + "课 · " + l.cn);
+  }
+  range.addEventListener("input", function(){ progress(+range.value); });
+
+  /* ============ 8. 统计与图例 ============ */
+  var S = K.STATS;
+  $("statbar").innerHTML =
+    '<span><b>' + S.nodes + '</b>知识点</span>' +
+    '<span><b>' + S.edges + '</b>先修关系</span>' +
+    '<span><b>' + S.lessons + '</b>站内课时</span>' +
+    '<span><b>' + S.levels + '</b>等级</span>';
+
+  /* ============ 9. 启动 ============ */
+  fit();
+  progress(0);
+
+  function openHashNode(){
+    var id = location.hash.slice(1);
+    if (K.byId(id)) select(id, true);
+  }
+  if (location.hash) setTimeout(openHashNode, 420);
+  window.addEventListener("hashchange", openHashNode);
+
+  if (NARROW || matchMedia("(hover: none)").matches){
+    $("hint").textContent = "上下滚动浏览 · 点节点看详情";
+  }
+  setTimeout(function(){ $("hint").classList.add("hide"); }, 6000);
+
+  /* 数字键快捷定位上课 */
+  document.addEventListener("keydown", function(ev){
+    if (ev.target.tagName === "INPUT") return;
+    if (ev.key === "Escape"){ panel.classList.remove("on"); panel.setAttribute("aria-hidden","true"); clearHot(); }
+    if (ev.key === "0"){ fit(); }
+  });
+})();
+</script>
+</body>
+</html>

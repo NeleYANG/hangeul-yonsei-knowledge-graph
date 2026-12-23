@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>韩语知识图谱 · 한국어 지식 그래프</title>
+<meta name="description" content="沿《延世韩国语》的课时框架，用「先修 → 解锁」把韩语知识点织成一张图。">
+<meta name="theme-color" content="#0a0b16">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/cover.css">
+<script defer src="data/hangeul-taxonomy.js"></script>
+<script defer src="js/cover.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="韩语知识图谱 封面">
+      <span class="seal" aria-hidden="true">한</span>
+      <span class="brand-tx"><b>韩语知识图谱</b><span lang="ko">한국어 지식 그래프</span></span>
+    </a>
+    <nav class="nav-links" aria-label="页内导航">
+      <a href="#samjae">三才<small lang="ko">천지인</small></a>
+      <a href="#tiers">六阶<small lang="ko">여섯 층</small></a>
+      <a href="graph.html#ho-juche">敬语<small lang="ko">높임법</small></a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn--solid" href="graph.html">进入知识图谱 <span class="arw" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="headline">
+    <div class="wrap hero-grid">
+      <div class="hero-title">
+        <h1 class="slogan" id="headline" lang="ko">언어는<br><em>연결로</em> 완성된다</h1>
+        <p class="slogan-cn">语言，在连接中成形</p>
+      </div>
+      <div class="hero-body">
+        <p class="lede">
+          沿《延世韩国语》1–6 册的课时框架，整理出 <b id="f-node">222</b> 个原子知识点，
+          再用「先修 → 解锁」的依赖关系重新织成一张图。
+          点开一个<a class="ko" href="graph.html#gr-neundeodo" lang="ko">「-는데도」</a>，能看见它牵出的 <span class="connection-count"><b id="f-demo">2</b> 条连接。</span>
+        </p>
+        <div class="actions">
+          <a class="btn btn--solid btn--lg" href="graph.html">进入知识图谱 <span class="arw" aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost btn--lg" href="#samjae">先看三才</a>
+        </div>
+      </div>
+
+      <figure class="hero-art">
+        <svg class="art-svg" viewBox="12 12 536 514" width="536" height="514" role="img" aria-labelledby="ring-title ring-desc" focusable="false">
+          <title id="ring-title">韩文字母星环</title>
+          <desc id="ring-desc">十九个辅音和二十一个元音围成的星环。中心的竖线与点演示元音 ㅏ 的构形。</desc>
+          <defs>
+            <radialGradient id="ring-halo">
+              <stop offset="0" stop-color="#6C69DD" stop-opacity=".35"/>
+              <stop offset=".47" stop-color="#5556AE" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#5556AE" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="stroke-halo" x="-55%" y="-55%" width="210%" height="210%">
+              <feGaussianBlur stdDeviation="7"/>
+            </filter>
+          </defs>
+          <circle cx="280" cy="268" r="235" fill="url(#ring-halo)"/>
+          <g class="ring-sky" aria-hidden="true">
+            <path d="M21.7,299.9L38.8,318.2 M21.7,299.9L32.8,265.4 M30.6,344.6L38.8,318.2 M82.3,120.5L75.8,108.7 M82.3,120.5L106.8,98.1 M152.3,71.9L138.3,75.3 M152.3,71.9L106.8,98.1 M106.8,98.1L116.4,111.9 M106.8,98.1L75.8,108.7 M38.8,318.2L32.8,265.4 M51.0,151.0L66.7,158.3 M51.0,151.0L75.8,108.7 M19.2,244.0L32.8,265.4 M19.2,244.0L46.5,242.4 M75.8,108.7L116.4,111.9 M75.8,108.7L66.7,158.3 M116.4,111.9L138.3,75.3 M55.7,224.7L46.5,242.4 M55.7,224.7L32.8,265.4 M46.5,242.4L32.8,265.4 M508.3,326.3L537.7,285.0 M535.3,196.9L518.7,202.7 M535.3,196.9L495.3,218.0 M446.9,131.4L479.9,104.3 M446.9,131.4L480.9,101.7 M498.5,122.3L498.1,138.7 M498.5,122.3L479.9,104.3 M404.4,60.9L423.3,70.7 M528.1,250.5L534.3,261.3 M528.1,250.5L537.7,285.0 M490.4,211.2L495.3,218.0 M490.4,211.2L518.7,202.7 M534.3,261.3L537.7,285.0 M534.3,261.3L495.3,218.0 M495.3,218.0L518.7,202.7 M480.9,101.7L479.9,104.3 M480.9,101.7L498.1,138.7 M498.1,138.7L479.9,104.3 M367.2,463.1L380.3,490.6 M367.2,463.1L339.4,484.1 M457.8,446.6L450.4,441.8 M457.8,446.6L444.3,463.3 M253.7,522.5L273.3,502.5 M253.7,522.5L255.8,494.3 M444.3,463.3L450.4,441.8 M299.4,512.9L319.6,514.1 M299.4,512.9L273.3,502.5 M319.6,514.1L329.6,489.1 M319.6,514.1L318.6,481.1 M226.4,509.2L255.8,494.3 M226.4,509.2L273.3,502.5 M318.6,481.1L329.6,489.1 M318.6,481.1L339.4,484.1 M339.4,484.1L329.6,489.1 M339.4,484.1L380.3,490.6 M273.3,502.5L255.8,494.3 M273.3,502.5L329.6,489.1 M380.3,490.6L329.6,489.1 M450.4,441.8L485.2,410.8" fill="none" stroke="#9E99E2" stroke-opacity=".22" stroke-width=".65"/>
+            <g fill="#B9B3F2" opacity=".64">
+              <circle cx="21.7" cy="299.9" r="1.6"/>
+              <circle cx="30.6" cy="344.6" r="1.0"/>
+              <circle cx="82.3" cy="120.5" r="1.8"/>
+              <circle cx="152.3" cy="71.9" r="0.8"/>
+              <circle cx="106.8" cy="98.1" r="1.5"/>
+              <circle cx="38.8" cy="318.2" r="0.8"/>
+              <circle cx="51.0" cy="151.0" r="1.8"/>
+              <circle cx="19.2" cy="244.0" r="1.2"/>
+              <circle cx="75.8" cy="108.7" r="1.8"/>
+              <circle cx="116.4" cy="111.9" r="0.7"/>
+              <circle cx="55.7" cy="224.7" r="1.3"/>
+              <circle cx="138.3" cy="75.3" r="2.0"/>
+              <circle cx="46.5" cy="242.4" r="1.3"/>
+              <circle cx="66.7" cy="158.3" r="0.9"/>
+              <circle cx="32.8" cy="265.4" r="0.7"/>
+              <circle cx="508.3" cy="326.3" r="2.0"/>
+              <circle cx="535.3" cy="196.9" r="0.9"/>
+              <circle cx="446.9" cy="131.4" r="1.7"/>
+              <circle cx="498.5" cy="122.3" r="0.9"/>
+              <circle cx="404.4" cy="60.9" r="1.6"/>
+              <circle cx="528.1" cy="250.5" r="1.1"/>
+              <circle cx="423.3" cy="70.7" r="1.5"/>
+              <circle cx="490.4" cy="211.2" r="1.4"/>
+              <circle cx="534.3" cy="261.3" r="1.0"/>
+              <circle cx="537.7" cy="285.0" r="1.2"/>
+              <circle cx="495.3" cy="218.0" r="0.9"/>
+              <circle cx="480.9" cy="101.7" r="1.3"/>
+              <circle cx="518.7" cy="202.7" r="1.4"/>
+              <circle cx="498.1" cy="138.7" r="1.5"/>
+              <circle cx="479.9" cy="104.3" r="1.9"/>
+              <circle cx="367.2" cy="463.1" r="1.7"/>
+              <circle cx="457.8" cy="446.6" r="1.6"/>
+              <circle cx="253.7" cy="522.5" r="1.2"/>
+              <circle cx="444.3" cy="463.3" r="1.5"/>
+              <circle cx="299.4" cy="512.9" r="1.9"/>
+              <circle cx="319.6" cy="514.1" r="1.6"/>
+              <circle cx="226.4" cy="509.2" r="1.2"/>
+              <circle cx="318.6" cy="481.1" r="1.2"/>
+              <circle cx="339.4" cy="484.1" r="0.8"/>
+              <circle cx="273.3" cy="502.5" r="0.7"/>
+              <circle cx="380.3" cy="490.6" r="2.1"/>
+              <circle cx="329.6" cy="489.1" r="1.5"/>
+              <circle cx="450.4" cy="441.8" r="1.9"/>
+              <circle cx="485.2" cy="410.8" r="1.6"/>
+              <circle cx="255.8" cy="494.3" r="0.7"/>
+            </g>
+          </g>
+          <g fill="none" aria-hidden="true">
+            <circle cx="280" cy="268" r="221" stroke="#A6A1E5" stroke-opacity=".24"/>
+            <circle cx="280" cy="268" r="174" stroke="#C4BAEF" stroke-opacity=".29"/>
+            <circle cx="280" cy="268" r="137" stroke="#B9B2F1" stroke-opacity=".13" stroke-dasharray="1 7"/>
+            <path d="M280.0,95.0L280.0,86.0 M307.7,93.2L308.5,88.2 M334.7,99.7L336.2,94.9 M360.4,110.3L362.6,105.8 M384.0,124.8L387.0,120.8 M402.3,145.7L408.7,139.3 M423.2,164.0L427.2,161.0 M437.7,187.6L442.2,185.4 M448.3,213.3L453.1,211.8 M454.8,240.3L459.8,239.5 M453.0,268.0L462.0,268.0 M454.8,295.7L459.8,296.5 M448.3,322.7L453.1,324.2 M437.7,348.4L442.2,350.6 M423.2,372.0L427.2,375.0 M402.3,390.3L408.7,396.7 M384.0,411.2L387.0,415.2 M360.4,425.7L362.6,430.2 M334.7,436.3L336.2,441.1 M307.7,442.8L308.5,447.8 M280.0,441.0L280.0,450.0 M252.3,442.8L251.5,447.8 M225.3,436.3L223.8,441.1 M199.6,425.7L197.4,430.2 M176.0,411.2L173.0,415.2 M157.7,390.3L151.3,396.7 M136.8,372.0L132.8,375.0 M122.3,348.4L117.8,350.6 M111.7,322.7L106.9,324.2 M105.2,295.7L100.2,296.5 M107.0,268.0L98.0,268.0 M105.2,240.3L100.2,239.5 M111.7,213.3L106.9,211.8 M122.3,187.6L117.8,185.4 M136.8,164.0L132.8,161.0 M157.7,145.7L151.3,139.3 M176.0,124.8L173.0,120.8 M199.6,110.3L197.4,105.8 M225.3,99.7L223.8,94.9 M252.3,93.2L251.5,88.2" stroke="#D3C4F7" stroke-opacity=".49"/>
+            <ellipse cx="280" cy="268" rx="213" ry="77" transform="rotate(-24 280 268)" stroke="#BEA5EA" stroke-opacity=".23"/>
+          </g>
+          <g class="ring-letters" aria-hidden="true">
+              <text class="consonant" x="280.0" y="69.0" style="--letter:0">ㄱ</text>
+              <text class="consonant" x="311.1" y="71.5" style="--letter:1">ㄲ</text>
+              <text class="consonant" x="341.5" y="78.7" style="--letter:2">ㄴ</text>
+              <text class="consonant" x="370.3" y="90.7" style="--letter:3">ㄷ</text>
+              <text class="consonant" x="397.0" y="107.0" style="--letter:4">ㄸ</text>
+              <text class="consonant" x="420.7" y="127.3" style="--letter:5">ㄹ</text>
+              <text class="consonant" x="441.0" y="151.0" style="--letter:6">ㅁ</text>
+              <text class="consonant" x="457.3" y="177.7" style="--letter:7">ㅂ</text>
+              <text class="consonant" x="469.3" y="206.5" style="--letter:8">ㅃ</text>
+              <text class="consonant" x="476.5" y="236.9" style="--letter:9">ㅅ</text>
+              <text class="consonant" x="479.0" y="268.0" style="--letter:10">ㅆ</text>
+              <text class="consonant" x="476.5" y="299.1" style="--letter:11">ㅇ</text>
+              <text class="consonant" x="469.3" y="329.5" style="--letter:12">ㅈ</text>
+              <text class="consonant" x="457.3" y="358.3" style="--letter:13">ㅉ</text>
+              <text class="consonant" x="441.0" y="385.0" style="--letter:14">ㅊ</text>
+              <text class="consonant" x="420.7" y="408.7" style="--letter:15">ㅋ</text>
+              <text class="consonant" x="397.0" y="429.0" style="--letter:16">ㅌ</text>
+              <text class="consonant" x="370.3" y="445.3" style="--letter:17">ㅍ</text>
+              <text class="consonant" x="341.5" y="457.3" style="--letter:18">ㅎ</text>
+              <text class="vowel" x="311.1" y="464.5" style="--letter:19">ㅏ</text>
+              <text class="vowel" x="280.0" y="467.0" style="--letter:20">ㅐ</text>
+              <text class="vowel" x="248.9" y="464.5" style="--letter:21">ㅑ</text>
+              <text class="vowel" x="218.5" y="457.3" style="--letter:22">ㅒ</text>
+              <text class="vowel" x="189.7" y="445.3" style="--letter:23">ㅓ</text>
+              <text class="vowel" x="163.0" y="429.0" style="--letter:24">ㅔ</text>
+              <text class="vowel" x="139.3" y="408.7" style="--letter:25">ㅕ</text>
+              <text class="vowel" x="119.0" y="385.0" style="--letter:26">ㅖ</text>
+              <text class="vowel" x="102.7" y="358.3" style="--letter:27">ㅗ</text>
+              <text class="vowel" x="90.7" y="329.5" style="--letter:28">ㅘ</text>
+              <text class="vowel" x="83.5" y="299.1" style="--letter:29">ㅙ</text>
+              <text class="vowel" x="81.0" y="268.0" style="--letter:30">ㅚ</text>
+              <text class="vowel" x="83.5" y="236.9" style="--letter:31">ㅛ</text>
+              <text class="vowel" x="90.7" y="206.5" style="--letter:32">ㅜ</text>
+              <text class="vowel" x="102.7" y="177.7" style="--letter:33">ㅝ</text>
+              <text class="vowel" x="119.0" y="151.0" style="--letter:34">ㅞ</text>
+              <text class="vowel" x="139.3" y="127.3" style="--letter:35">ㅟ</text>
+              <text class="vowel" x="163.0" y="107.0" style="--letter:36">ㅠ</text>
+              <text class="vowel" x="189.7" y="90.7" style="--letter:37">ㅡ</text>
+              <text class="vowel" x="218.5" y="78.7" style="--letter:38">ㅢ</text>
+              <text class="vowel" x="248.9" y="71.5" style="--letter:39">ㅣ</text>
+          </g>
+          <g class="ring-light" aria-hidden="true">
+            <circle cx="280" cy="94" r="9" fill="#F6D6A1" opacity=".33" filter="url(#stroke-halo)"/>
+            <circle cx="280" cy="94" r="2.6" fill="#FFF0D2"/>
+          </g>
+          <g class="vowel-formation" aria-hidden="true">
+            <path class="vowel-stem" d="M256 190V346"/>
+            <path class="vowel-ray" d="M256 268H321"/>
+            <circle class="vowel-dot" cx="321" cy="268" r="4"/>
+          </g>
+        </svg>
+        <figcaption class="art-cap"><span lang="ko">ㅣ + ㆍ → <b>ㅏ</b></span><span>训民正音 · 元音构形</span></figcaption>
+      </figure>
+
+      <ul class="facts" aria-label="图谱数据摘要">
+        <li><b id="f-node2">222</b><span>原子知识点</span></li>
+        <li><b id="f-edge">243</b><span>先修关系</span></li>
+        <li><b id="f-lesson">60</b><span>站内课时</span></li>
+        <li><b id="f-domain">5</b><span>知识领域</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 三才 ============ -->
+  <section class="sec samjae" id="samjae">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" lang="ko">천지인</p>
+        <h2 class="sec-title">天、地、人<br><b>韩文元音的起点</b></h2>
+        <p class="sec-desc">
+          《训民正音解例》用天、地、人解释三个基本元音。圆点与竖线可以组合出 <span lang="ko">ㅏ、ㅓ</span>，与横线可以组合出 <span lang="ko">ㅗ、ㅜ</span>。
+          <a class="source-link" href="https://www.koreanculture.org/gallery-korea/2024/04/07/hangeul">查阅韩文造字原理 <span aria-hidden="true">↗</span></a>
+        </p>
+      </div>
+
+      <div class="sam-row">
+        <div class="sam-cell">
+          <div class="sam-glyph" lang="ko" aria-hidden="true">ㆍ</div>
+          <p class="sam-ko" lang="ko">하늘 · 천</p>
+          <p class="sam-cn">天 · 一点</p>
+          <p class="sam-tx">圆点，代表天。</p>
+        </div>
+        <div class="sam-cell">
+          <div class="sam-glyph" lang="ko" aria-hidden="true">ㅡ</div>
+          <p class="sam-ko" lang="ko">땅 · 지</p>
+          <p class="sam-cn">地 · 一横</p>
+          <p class="sam-tx">横线，代表地。</p>
+        </div>
+        <div class="sam-cell">
+          <div class="sam-glyph" lang="ko" aria-hidden="true">ㅣ</div>
+          <p class="sam-ko" lang="ko">사람 · 인</p>
+          <p class="sam-cn">人 · 一竖</p>
+          <p class="sam-tx">竖线，代表人。</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 六阶 ============ -->
+  <section class="sec tiers" id="tiers">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" lang="ko">여섯 층</p>
+        <h2 class="sec-title">六个层级，<br><b>从四十音到进阶表达</b></h2>
+        <p class="sec-desc">
+          图谱从韩文字母和基础语法起步，再延伸到文体、修辞和专业表达。等级用于浏览站内内容。
+        </p>
+      </div>
+
+      <ol class="tier-list" id="tiers-list"></ol>
+
+      <p class="tier-foot" id="tier-note">前两层参考《延世韩国语》1–2 册目录。后四层参考 TOPIK 难度，具体教材课次待复核。</p>
+    </div>
+  </section>
+
+  <!-- ============ 谚语 ============ -->
+  <section class="quote">
+    <div class="wrap">
+      <div class="quote-in">
+        <div>
+          <p class="q-ko" lang="ko">천 리 길도 <b>한 걸음</b>부터</p>
+          <p class="q-cn">千里之路，始于足下</p>
+          <p class="q-body">
+            这句话在韩语里常用来劝人别急着看终点。知识图谱也一样：
+            它不告诉你「还有多少没学」，只让你看清下一步该踩在哪一个节点上。
+          </p>
+        </div>
+        <span class="q-seal" aria-hidden="true">千里<br>一步</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="foot-stat">222 个知识点 · 243 条先修关系 · 60 个站内课时</span>
+    <span class="grow" lang="ko">언어는 연결로 완성된다</span>
+  </div>
+</footer>
+
+</body>
+</html>
